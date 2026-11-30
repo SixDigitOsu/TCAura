@@ -1,0 +1,85 @@
+
+package com.guridex.api;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+
+public class PokemonAPI {
+
+    private static final String URL =
+            "https://pokeapi.co/api/v2/pokemon/";
+
+    private final HttpClient cliente = HttpClient.newHttpClient();
+
+
+public String listarNomesPokemon()
+        throws IOException, InterruptedException {
+
+    URI uri = URI.create(URL + "?limit=2000&offset=0");
+
+    HttpRequest requisicao = HttpRequest.newBuilder()
+            .uri(uri)
+            .GET()
+            .build();
+
+    HttpResponse<String> resposta = cliente.send(
+            requisicao,
+            HttpResponse.BodyHandlers.ofString()
+    );
+
+    if (resposta.statusCode() != 200) {
+        throw new IOException(
+                "Erro ao carregar a lista de Pokémon. Código: "
+                        + resposta.statusCode()
+        );
+    }
+
+    return resposta.body();
+}
+
+
+    public String buscarPokemon(String nome)
+            throws IOException, InterruptedException {
+
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Informe o nome de um Pokémon."
+            );
+        }
+
+        String nomeFormatado = URLEncoder.encode(
+                nome.trim().toLowerCase(),
+                StandardCharsets.UTF_8
+        ).replace("+", "%20");
+
+        URI uri = URI.create(URL + nomeFormatado);
+
+        HttpRequest requisicao = HttpRequest.newBuilder()
+                .uri(uri)
+                .GET()
+                .build();
+
+        HttpResponse<String> resposta = cliente.send(
+                requisicao,
+                HttpResponse.BodyHandlers.ofString()
+        );
+
+        if (resposta.statusCode() == 404) {
+            return null;
+        }
+
+        if (resposta.statusCode() != 200) {
+            throw new IOException(
+                    "Erro ao consultar a PokéAPI. Código: "
+                            + resposta.statusCode()
+            );
+        }
+
+        return resposta.body();
+    }
+}

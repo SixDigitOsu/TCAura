@@ -71,4 +71,35 @@ public class PokemonDAO {
 
         return pokemon;
     }
+
+public void cadastrar(Pokemon pokemon) throws SQLException {
+
+    String sql = """
+            INSERT INTO pokemon
+            (id_pokemon, nome, status, id_tipo1, id_tipo2, habilidade, nature)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE nome = VALUES(nome)
+            """;
+
+    try (Connection conexao = Conexao.conectar();
+         PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
+        stmt.setInt(1, pokemon.getIdPokemon());
+        stmt.setString(2, pokemon.getNome());
+        stmt.setString(3, pokemon.getStatus());
+        stmt.setInt(4, pokemon.getIdTipo1());
+
+        if (pokemon.getIdTipo2() == null) {
+            stmt.setNull(5, java.sql.Types.INTEGER);
+        } else {
+            stmt.setInt(5, pokemon.getIdTipo2());
+        }
+
+        stmt.setString(6, pokemon.getHabilidade());
+        stmt.setString(7, pokemon.getNature());
+
+        stmt.executeUpdate();
+    }
+}
+
 }
