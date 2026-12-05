@@ -11,9 +11,27 @@ public class Golpe {
     private int pp;
     private BigDecimal precisao;
     private String efeito;
+    private String nomeTipo;
+    private int slot;
 
     public Golpe() {
     }
+
+    public int getSlot() {
+    return slot;
+}
+
+public void setSlot(int slot) {
+    this.slot = slot;
+}
+
+    public String getNomeTipo() {
+    return nomeTipo;
+}
+
+public void setNomeTipo(String nomeTipo) {
+    this.nomeTipo = nomeTipo;
+}
 
     public Golpe(int idGolpe, String nome, int idTipo, Integer dano,
                  int pp, BigDecimal precisao, String efeito) {

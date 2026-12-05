@@ -12,12 +12,16 @@ import javafx.collections.FXCollections;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import com.guridex.service.AnaliseEquipeService;
+import com.guridex.view.AnaliseEquipeView;
+
 public class EquipeController {
 
     private final EquipesView view;
     private final Usuario usuario;
     private final Stage stage;
     private final EquipeService equipeService;
+    private final AnaliseEquipeService analiseEquipeService = new AnaliseEquipeService();
 
     public EquipeController(
             EquipesView view, Usuario usuario, Stage stage) {
@@ -35,12 +39,9 @@ public class EquipeController {
         view.getBtnCriar().setOnAction(event -> criarEquipe());
         view.getBtnExcluir().setOnAction(event -> excluirEquipe());
         view.getBtnVoltar().setOnAction(event -> voltar());
-
-        view.getBtnAdicionarPokemon().setOnAction(
-                event -> adicionarPokemon());
-
-        view.getBtnGerenciarPokemon().setOnAction(
-                event -> gerenciarPokemon());
+        view.getBtnAdicionarPokemon().setOnAction(event -> adicionarPokemon());
+        view.getBtnGerenciarPokemon().setOnAction(event -> gerenciarPokemon());
+        view.getBtnAnalisar().setOnAction(event -> analisarEquipe());
     }
 
     private void carregarEquipes() {
@@ -52,8 +53,7 @@ public class EquipeController {
                     FXCollections.observableArrayList(equipes));
 
         } catch (Exception e) {
-            view.mostrarMensagem(
-                    "Erro ao carregar equipes: " + e.getMessage());
+            view.mostrarMensagem("Erro ao carregar equipes: " + e.getMessage());
         }
     }
 
@@ -64,18 +64,15 @@ public class EquipeController {
             view.mostrarMensagem("Equipe criada com sucesso!");
 
         } catch (Exception e) {
-            view.mostrarMensagem(
-                    "Erro ao criar equipe: " + e.getMessage());
+            view.mostrarMensagem("Erro ao criar equipe: " + e.getMessage());
         }
     }
 
     private void excluirEquipe() {
-        Equipe equipe = view.getListaEquipes()
-                .getSelectionModel().getSelectedItem();
+        Equipe equipe = view.getListaEquipes().getSelectionModel().getSelectedItem();
 
         if (equipe == null) {
-            view.mostrarMensagem(
-                    "Selecione uma equipe para excluir.");
+            view.mostrarMensagem("Selecione uma equipe para excluir.");
             return;
         }
 
@@ -88,8 +85,7 @@ public class EquipeController {
             view.mostrarMensagem("Equipe excluída com sucesso!");
 
         } catch (Exception e) {
-            view.mostrarMensagem(
-                    "Erro ao excluir equipe: " + e.getMessage());
+            view.mostrarMensagem("Erro ao excluir equipe: " + e.getMessage());
         }
     }
 
@@ -121,8 +117,7 @@ public class EquipeController {
     }
 
     private void gerenciarPokemon() {
-        Equipe equipe = view.getListaEquipes()
-                .getSelectionModel().getSelectedItem();
+        Equipe equipe = view.getListaEquipes().getSelectionModel().getSelectedItem();
 
         if (equipe == null) {
             view.mostrarMensagem("Selecione uma equipe primeiro.");
@@ -136,5 +131,39 @@ public class EquipeController {
 
         stage.setScene(new Scene(pokemonView, 600, 500));
         stage.setTitle("Guridex - Pokémon da equipe");
+    }
+
+    private void analisarEquipe() {
+
+        Equipe equipe = view.getListaEquipes()
+                .getSelectionModel().getSelectedItem();
+
+        if (equipe == null) {
+            view.mostrarMensagem("Selecione uma equipe primeiro.");
+            return;
+        }
+
+        try {
+            AnaliseEquipeView analiseView = new AnaliseEquipeView();
+
+            String relatorio = analiseEquipeService.gerarRelatorio(equipe.getIdEquipe(),usuario.getIdUsuario());
+
+            analiseView.mostrarRelatorio(relatorio);
+
+            analiseView.getBtnVoltar().setOnAction(event -> {
+                EquipesView equipesView = new EquipesView();
+
+                new EquipeController(equipesView, usuario, stage);
+
+                stage.setScene(new Scene(equipesView, 600, 500));
+                stage.setTitle("Guridex - Minhas equipes");
+            });
+
+            stage.setScene(new Scene(analiseView, 650, 600));
+            stage.setTitle("Guridex - Análise da equipe");
+
+        } catch (Exception e) {
+            view.mostrarMensagem("Erro ao analisar equipe: " + e.getMessage());
+        }
     }
 }

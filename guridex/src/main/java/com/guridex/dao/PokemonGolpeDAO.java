@@ -91,4 +91,33 @@ public class PokemonGolpeDAO {
             return stmt.executeUpdate() > 0;
         }
     }
+
+    public void selecionarGolpe(
+        int idPokemon, int idGolpe, int slot
+) throws SQLException {
+
+    if (slot < 1 || slot > 4) {
+        throw new IllegalArgumentException(
+                "O slot deve estar entre 1 e 4."
+        );
+    }
+
+    String sql = """
+            INSERT INTO pokemon_golpe (id_pokemon, slot, id_golpe)
+            VALUES (?, ?, ?)
+            ON DUPLICATE KEY UPDATE id_golpe = VALUES(id_golpe)
+            """;
+
+    try (Connection conexao = Conexao.conectar();
+         PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
+        stmt.setInt(1, idPokemon);
+        stmt.setInt(2, slot);
+        stmt.setInt(3, idGolpe);
+
+        stmt.executeUpdate();
+    }
+}
+
+
 }

@@ -3,7 +3,6 @@ package com.guridex.view;
 
 import com.guridex.model.Equipe;
 
-import javafx.collections.FXCollections;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -22,6 +21,7 @@ public class EquipesView extends VBox {
     private final Button btnVoltar = new Button("Voltar");
     private final Button btnAdicionarPokemon = new Button("Adicionar Pokémon");
     private final Button btnGerenciarPokemon = new Button("Gerenciar Pokémon");
+    private final Button btnAnalisar = new Button("Analisar equipe");
 
     private final Label mensagem = new Label();
 
@@ -55,6 +55,7 @@ public class EquipesView extends VBox {
                 btnCriar,
                 btnAdicionarPokemon,
                 btnGerenciarPokemon,
+                btnAnalisar,
                 btnExcluir,
                 btnVoltar,
                 mensagem
@@ -62,11 +63,15 @@ public class EquipesView extends VBox {
     }
 
     public Button getBtnGerenciarPokemon() {
-    return btnGerenciarPokemon;
+        return btnGerenciarPokemon;
     }
 
     public Button getBtnAdicionarPokemon() {
-    return btnAdicionarPokemon;
+        return btnAdicionarPokemon;
+    }
+
+    public Button getBtnAnalisar() {
+        return btnAnalisar;
     }
 
     public ListView<Equipe> getListaEquipes() {
